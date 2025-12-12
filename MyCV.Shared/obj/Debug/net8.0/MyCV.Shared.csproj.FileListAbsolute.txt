@@ -1,0 +1,11 @@
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/bin/Debug/net8.0/MyCV.Shared.deps.json
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/bin/Debug/net8.0/MyCV.Shared.dll
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/bin/Debug/net8.0/MyCV.Shared.pdb
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/MyCV.Shared.GeneratedMSBuildEditorConfig.editorconfig
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/MyCV.Shared.AssemblyInfoInputs.cache
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/MyCV.Shared.AssemblyInfo.cs
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/MyCV.Shared.csproj.CoreCompileInputs.cache
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/MyCV.Shared.dll
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/refint/MyCV.Shared.dll
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/MyCV.Shared.pdb
+/Users/bcc/MyProject/Novu3Do/MyCV.Shared/obj/Debug/net8.0/ref/MyCV.Shared.dll

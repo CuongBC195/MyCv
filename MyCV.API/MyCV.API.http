@@ -1,0 +1,6 @@
+@MyCV.API_HostAddress = http://localhost:5230
+
+GET {{MyCV.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
