@@ -14,6 +14,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.10" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.10" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="xunit" Version="2.5.3" />
@@ -28,6 +29,7 @@
     <ProjectReference Include="..\MyCV.Infrastructure\MyCV.Infrastructure.csproj" />
     <ProjectReference Include="..\MyCV.Core\MyCV.Core.csproj" />
     <ProjectReference Include="..\MyCV.Shared\MyCV.Shared.csproj" />
+    <ProjectReference Include="..\MyCV.API\MyCV.API.csproj" />
   </ItemGroup>
 
 </Project>

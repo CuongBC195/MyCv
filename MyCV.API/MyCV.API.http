@@ -1,6 +1,90 @@
-@MyCV.API_HostAddress = http://localhost:5230
+@host = http://localhost:5230
 
-GET {{MyCV.API_HostAddress}}/weatherforecast/
+### Register
+POST {{host}}/api/auth/register
+Content-Type: application/json
 Accept: application/json
 
-###
+{
+  "email": "user1@test.com",
+  "password": "Password1!",
+  "fullName": "User One"
+}
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "user1@test.com",
+  "password": "Password1!"
+}
+
+### Replace with access token from login
+@token = REPLACE_ME
+
+### Profile me
+GET {{host}}/api/profile/me
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Update profile
+PUT {{host}}/api/profile/me
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fullName": "User One Updated",
+  "bio": "Hello",
+  "socialLinks": {
+    "github": "https://github.com/userone"
+  }
+}
+
+### Create profile section (Skill)
+POST {{host}}/api/profile/sections
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "type": 3,
+  "content": { "skill": "C#" },
+  "orderIndex": 1
+}
+
+### Create template
+POST {{host}}/api/templates
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Modern IT",
+  "category": "it",
+  "price": 0,
+  "structureConfig": { "layout": "one-column" }
+}
+
+### Create resume (replace templateId, sectionId from above)
+POST {{host}}/api/resumes
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "templateId": "REPLACE_TEMPLATE_ID",
+  "title": "My Resume",
+  "profileSectionIds": ["REPLACE_SECTION_ID"],
+  "isPublic": true
+}
+
+### Public view resume (replace slug)
+GET {{host}}/api/resumes/REPLACE_SLUG/view
+Accept: application/json
+
+### Export PDF (requires auth)
+POST {{host}}/api/resumes/REPLACE_RESUME_ID/export-pdf
+Authorization: Bearer {{token}}

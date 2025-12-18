@@ -28,7 +28,6 @@ public static class DependencyInjection
         {
             options.UseNpgsql(configuration.GetConnectionString("Default"), o =>
                 o.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery));
-            options.UseSnakeCaseNamingConvention();
         });
 
         services.AddIdentityCore<ApplicationUser>(options =>
@@ -37,6 +36,9 @@ public static class DependencyInjection
                 options.Password.RequireDigit = false;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
+                options.ClaimsIdentity.UserIdClaimType = System.Security.Claims.ClaimTypes.NameIdentifier;
+                options.ClaimsIdentity.UserNameClaimType = System.Security.Claims.ClaimTypes.Email;
+                options.ClaimsIdentity.RoleClaimType = System.Security.Claims.ClaimTypes.Role;
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddSignInManager()

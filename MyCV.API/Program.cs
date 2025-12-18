@@ -1,5 +1,6 @@
 using System.Text;
 using System.Threading.RateLimiting;
+using System.IO;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
@@ -10,6 +11,8 @@ using MyCV.API.Middlewares;
 using MyCV.Infrastructure;
 using MyCV.Shared;
 using MyCV.Shared.Options;
+using System.Text.Json;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,12 +28,33 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
     });
 builder.Services.AddFluentValidationAutoValidation();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "NOVU API", Version = "v1" });
+    var securityScheme = new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Enter JWT token (Bearer {token})"
+    };
+    options.AddSecurityDefinition("Bearer", securityScheme);
+    options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            securityScheme,
+            Array.Empty<string>()
+        }
+    });
+});
 
 builder.Services.AddCors(options =>
 {
@@ -71,7 +95,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwtSettings.Issuer,
             ValidAudience = jwtSettings.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(key)
+            IssuerSigningKey = new SymmetricSecurityKey(key),
+            NameClaimType = System.Security.Claims.ClaimTypes.NameIdentifier,
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role
         };
     });
 
@@ -82,11 +108,39 @@ builder.Services.AddAuthorization(options =>
 
 var app = builder.Build();
 
-// Seed Admin user
-using (var scope = app.Services.CreateScope())
+// Seed Admin user unless in Testing
+if (!app.Environment.IsEnvironment("Testing"))
 {
+    // #region agent log
+    try
+    {
+        File.AppendAllText("/Users/bcc/MyProject/Novu3Do/.cursor/debug.log",
+            $"{{\"sessionId\":\"debug-session\",\"runId\":\"run-pre\",\"hypothesisId\":\"H1\",\"location\":\"Program.cs:seeder-entry\",\"message\":\"Seeder starting\",\"data\":{{\"environment\":\"{app.Environment.EnvironmentName}\"}},\"timestamp\":{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}}}\n");
+    }
+    catch { }
+    // #endregion
+    using var scope = app.Services.CreateScope();
     var seeder = scope.ServiceProvider.GetRequiredService<MyCV.Infrastructure.Services.AdminSeeder>();
     await seeder.SeedAsync();
+    // #region agent log
+    try
+    {
+        File.AppendAllText("/Users/bcc/MyProject/Novu3Do/.cursor/debug.log",
+            $"{{\"sessionId\":\"debug-session\",\"runId\":\"run-pre\",\"hypothesisId\":\"H1\",\"location\":\"Program.cs:seeder-exit\",\"message\":\"Seeder completed\",\"data\":{{}},\"timestamp\":{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}}}\n");
+    }
+    catch { }
+    // #endregion
+}
+else
+{
+    // #region agent log
+    try
+    {
+        File.AppendAllText("/Users/bcc/MyProject/Novu3Do/.cursor/debug.log",
+            $"{{\"sessionId\":\"debug-session\",\"runId\":\"run-pre\",\"hypothesisId\":\"H1\",\"location\":\"Program.cs:seeder-skip\",\"message\":\"Seeder skipped in Testing\",\"data\":{{}},\"timestamp\":{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}}}\n");
+    }
+    catch { }
+    // #endregion
 }
 
 if (app.Environment.IsDevelopment())
@@ -116,3 +170,5 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 
 app.Run();
+
+public partial class Program { }

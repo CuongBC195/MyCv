@@ -24,6 +24,7 @@ public class ProfileController : ControllerBase
     {
         var userId = User.GetUserId();
         var profile = await _profileService.GetMeAsync(userId, cancellationToken);
+        if (profile == null) return Unauthorized(ApiResponse<ProfileResponse>.Fail("Unauthorized", StatusCodes.Status401Unauthorized));
         return ApiResponse<ProfileResponse>.Success(profile);
     }
 
@@ -32,6 +33,7 @@ public class ProfileController : ControllerBase
     {
         var userId = User.GetUserId();
         var profile = await _profileService.UpdateMeAsync(userId, request, cancellationToken);
+        if (profile == null) return Unauthorized(ApiResponse<ProfileResponse>.Fail("Unauthorized", StatusCodes.Status401Unauthorized));
         return ApiResponse<ProfileResponse>.Success(profile);
     }
 

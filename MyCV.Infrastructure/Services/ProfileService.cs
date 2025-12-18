@@ -20,15 +20,16 @@ public class ProfileService : IProfileService
         _userManager = userManager;
     }
 
-    public async Task<ProfileResponse> GetMeAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<ProfileResponse?> GetMeAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.Users.FirstAsync(u => u.Id == userId, cancellationToken);
-        return Map(user);
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        return user == null ? null : Map(user);
     }
 
-    public async Task<ProfileResponse> UpdateMeAsync(Guid userId, UpdateProfileRequest request, CancellationToken cancellationToken = default)
+    public async Task<ProfileResponse?> UpdateMeAsync(Guid userId, UpdateProfileRequest request, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.Users.FirstAsync(u => u.Id == userId, cancellationToken);
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null) return null;
         user.FullName = request.FullName;
         user.Phone = request.Phone;
         user.AvatarUrl = request.AvatarUrl;

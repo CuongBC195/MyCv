@@ -1,0 +1,174 @@
+{
+    "info": {
+      "name": "NOVU Main Flow",
+      "_postman_id": "e8f9d1ad-3f7f-4d5c-8b3b-123456789abc",
+      "description": "Auth -> Profile -> Template -> Resume -> Public View/PDF",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+      {
+        "name": "Auth - Register",
+        "request": {
+          "method": "POST",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"email\": \"user1@test.com\",\n  \"password\": \"Password1!\",\n  \"fullName\": \"User One\"\n}"
+          },
+          "url": "{{host}}/api/auth/register"
+        }
+      },
+      {
+        "name": "Auth - Login",
+        "request": {
+          "method": "POST",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"email\": \"user1@test.com\",\n  \"password\": \"Password1!\"\n}"
+          },
+          "url": "{{host}}/api/auth/login"
+        },
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const res = pm.response.json();",
+                "pm.collectionVariables.set('token', res.Data.AccessToken);"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Profile - Get Me",
+        "request": {
+          "method": "GET",
+          "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+          "url": "{{host}}/api/profile/me"
+        }
+      },
+      {
+        "name": "Profile - Update Me",
+        "request": {
+          "method": "PUT",
+          "header": [
+            { "key": "Content-Type", "value": "application/json" },
+            { "key": "Authorization", "value": "Bearer {{token}}" }
+          ],
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"fullName\": \"User One Updated\",\n  \"bio\": \"Hello\",\n  \"socialLinks\": { \"github\": \"https://github.com/userone\" }\n}"
+          },
+          "url": "{{host}}/api/profile/me"
+        }
+      },
+      {
+        "name": "Profile - Create Section (Skill)",
+        "request": {
+          "method": "POST",
+          "header": [
+            { "key": "Content-Type", "value": "application/json" },
+            { "key": "Authorization", "value": "Bearer {{token}}" }
+          ],
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"type\": 3,\n  \"content\": { \"skill\": \"C#\" },\n  \"orderIndex\": 1\n}"
+          },
+          "url": "{{host}}/api/profile/sections"
+        },
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const res = pm.response.json();",
+                "pm.collectionVariables.set('sectionId', res.Data.Id);"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Template - Create",
+        "request": {
+          "method": "POST",
+          "header": [
+            { "key": "Content-Type", "value": "application/json" },
+            { "key": "Authorization", "value": "Bearer {{token}}" }
+          ],
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"name\": \"Modern IT\",\n  \"category\": \"it\",\n  \"price\": 0,\n  \"structureConfig\": { \"layout\": \"one-column\" }\n}"
+          },
+          "url": "{{host}}/api/templates"
+        },
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const res = pm.response.json();",
+                "pm.collectionVariables.set('templateId', res.Data.Id);"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Resume - Create",
+        "request": {
+          "method": "POST",
+          "header": [
+            { "key": "Content-Type", "value": "application/json" },
+            { "key": "Authorization", "value": "Bearer {{token}}" }
+          ],
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"templateId\": \"{{templateId}}\",\n  \"title\": \"My Resume\",\n  \"profileSectionIds\": [\"{{sectionId}}\"],\n  \"isPublic\": true\n}"
+          },
+          "url": "{{host}}/api/resumes"
+        },
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const res = pm.response.json();",
+                "pm.collectionVariables.set('resumeId', res.Data.Id);",
+                "pm.collectionVariables.set('resumeSlug', res.Data.Slug);"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Resume - View Public",
+        "request": {
+          "method": "GET",
+          "url": "{{host}}/api/resumes/{{resumeSlug}}/view"
+        }
+      },
+      {
+        "name": "Resume - Export PDF",
+        "request": {
+          "method": "POST",
+          "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+          "url": "{{host}}/api/resumes/{{resumeId}}/export-pdf"
+        }
+      }
+    ],
+    "variable": [
+      { "key": "host", "value": "http://localhost:5233" },
+      { "key": "token", "value": "" },
+      { "key": "templateId", "value": "" },
+      { "key": "sectionId", "value": "" },
+      { "key": "resumeId", "value": "" },
+      { "key": "resumeSlug", "value": "" }
+    ]
+  }
